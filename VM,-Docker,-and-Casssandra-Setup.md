@@ -29,6 +29,7 @@ After the VM is installed, it is now time to install docker.
 
 ***
 ## Getting up and running with Docker on a VM
+
 Docker (a container) is basically a super light-weight VM. Containers are different from a VM in the following ways:
 * Containers run in the same OS as the host, while VMs do not
 * Containers guarantee full isolation with guaranteed resources, while Docker will isolate processes from each other and allows for many of them to be run on a host.
@@ -54,8 +55,57 @@ It is recommended to set up a Docker repo and install from there in order to eas
 5. `$ sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"`
     * Set up stable repository
 
+### Actually install Docker CE
+1. `$ sudo apt-get update`
+    * updates the `apt` package index
+2. `$ sudo apt-get install docker-ce`
+    * Install the latest version of Docker CE
+3. `sudo docker run hello-world`
+    * If successful, should see the following:
+```
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+ca4f61b1923c: Pull complete 
+Digest: sha256:083de497cff944f969d8499ab94f07134c50bcf5e6b9559b27182d3fa80ce3f7
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://cloud.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/engine/userguide/
+```
+
+### Manage Docker as a non-root user
+As a default, Docker must be run from the root user level, i.e. `sudo`.  This [link](https://docs.docker.com/install/linux/linux-postinstall/) explains how to manage docker as a non-root user and is summarized below:
+1. `$ sudo groupadd docker`
+    * create the `docker` group
+2. `$ sudo usermod -aG docker $USER`
+    * add the current user to the `docker` group
+3. Restart VM to re-evaluate group membership
+4. `$ docker run hello-world`
+    * Should produce same output as before, but now doesn't require `sudo`
+
+Congrats - we now have Docker installed!  We can move on to creating a Cassandra Docker container.
 ***
 ## Creating a Cassandra Docker container
+Docker is now installed, which is similar to having VMWare Fusion installed.  We still need to create individual `containers`, just like with VMWare Fusion you need to create `VMs`.
+
 
 ***
 ## Configuring the NTP server on each of the containers
