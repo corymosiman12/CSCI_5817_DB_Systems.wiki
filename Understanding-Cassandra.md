@@ -38,7 +38,7 @@ Columns are grouped together into sets called column families, which is a contai
 1. **Simple Column Family** - Set of columns
 2. **Super Column Family** - Column families within column families
 
-#TODO
+# ##TODO
 1. Find actual use case implementation.  Understand why there are column families.
 2. Understand what a sample row index would be.
 3. Go through creating a data model for a Cassandra DB
