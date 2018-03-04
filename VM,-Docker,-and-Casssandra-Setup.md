@@ -5,7 +5,7 @@ This wiki is intended to document the process of:
 3. Creating a Cassandra Docker container
 4. Configuring the NTP server on each of the containers
 
-It is mainly based off the following [wiki](https://github.com/sharans003/DatabaseSystems/wiki/Set-up-Docker,-Virtual-Box,-Cassandra-in-Docker).  I added/changed for my tasks specifically and also to document the process for myself to help me learn it better.
+It is mainly based off the following [wiki](https://github.com/sharans003/DatabaseSystems/wiki/Set-up-Docker,-Virtual-Box,-Cassandra-in-Docker).  Thank you `sharans003`.  I added/changed for my tasks specifically and also to document the process for myself to help me learn it better.
 
 ***
 ## Setting up a VM
