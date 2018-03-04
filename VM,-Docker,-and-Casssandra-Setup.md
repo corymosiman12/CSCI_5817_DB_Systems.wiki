@@ -5,6 +5,8 @@ This wiki is intended to document the process of:
 3. Creating a Cassandra Docker container
 4. Configuring the NTP server on each of the containers
 
+It is mainly based off the following [wiki](https://github.com/sharans003/DatabaseSystems/wiki/Set-up-Docker,-Virtual-Box,-Cassandra-in-Docker).  I added/changed for my tasks specifically and also to document the process for myself to help me learn it better.
+
 ***
 ## Setting up a VM
 A virtual machine is created in order to isolate the host OS from the docker and Cassandra installations.  Isolating the host OS is important to make sure that any experimental errors do not lead to stability issues of the main machine.  The VM used for this project is the Spring 2018 Edition CU CS Virtual Machine.  Instructions and details for downloading are located [here](https://foundation.cs.colorado.edu/vm/).  The required steps are:
@@ -13,13 +15,44 @@ A virtual machine is created in order to isolate the host OS from the docker and
 2. Create a new VM by importing the `.ovf` file from the below location into the VMWare software.
 > /Users/corymosiman/Desktop/cu-cs-vm-spring18-xfce-x64-v1.0
 
-As specified in the docs, use at least `4 GB RAM, 2 physical cores (dual-core), 64-bit OS, 50 GB HD space.` The VM runs a variant of Ubuntu 16.04 GNU/LINUX called Xubuntu.
+As specified in the docs, use at least `4 GB RAM, 2 physical cores (dual-core), 64-bit OS, 50 GB HD space.` The VM runs a variant of Ubuntu 16.04 GNU/LINUX called Xubuntu.  You can change  primary (RAM = volatile) and secondary memory (hard-disk = non-volatile) pretty simply through:
 
-You will likely get a pop-up screen as the following:
-![](https://github.com/corymosiman12/CSCI_5817_DB_Systems/Images/keyring_password.png)
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/system_settings.png]]
+
+You will likely get a pop-up screen as the following (occurs when `Chrome` tries to open):
+
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/keyring_password.png]]
+
+* The default password is `user`.
+
+After the VM is installed, it is now time to install docker.
 
 ***
 ## Getting up and running with Docker on a VM
+Docker (a container) is basically a super light-weight VM. Containers are different from a VM in the following ways:
+* Containers run in the same OS as the host, while VMs do not
+* Containers guarantee full isolation with guaranteed resources, while Docker will isolate processes from each other and allows for many of them to be run on a host.
+
+This [link](https://docs.docker.com/install/linux/docker-ce/ubuntu/#os-requirements) basically provides all the steps required in order to install docker.
+
+### Set up the docker repository on the VM
+It is recommended to set up a Docker repo and install from there in order to ease installation and upgrade tasks.  This is done in the following way:  
+1. `$ sudo apt-get update`
+    * updates the `apt` package index
+2. `$ sudo apt-get install apt-transport-https ca-certificates curl software-properties-common`
+    * Allows `apt` to use a repository over HTTPS
+3. `$ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -`
+    * Add Docker official GPG key
+4. `$ sudo apt-key fingerprint 0EBFCD88`
+    * Check that fingerprint of key is `9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88`
+    * Output of above should be something like:
+    > `pub   4096R/0EBFCD88 2017-02-22`
+      `Key fingerprint = 9DC8 5822 9FC7 DD38 854A  E2D8 8D81 803C 0EBF CD88`  
+`uid                  Docker Release (CE deb) <docker@docker.com>`  
+`sub   4096R/F273FCD8 2017-02-22`
+
+5. `$ sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"`
+    * Set up stable repository
 
 ***
 ## Creating a Cassandra Docker container
