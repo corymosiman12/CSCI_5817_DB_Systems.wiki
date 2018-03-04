@@ -102,10 +102,87 @@ As a default, Docker must be run from the root user level, i.e. `sudo`.  This [l
     * Should produce same output as before, but now doesn't require `sudo`
 
 Congrats - we now have Docker installed!  We can move on to creating a Cassandra Docker container.
+
 ***
-## Creating a Cassandra Docker container
+## Useful Docker commands
+
+| Command                          | Function                                       |
+|----------------------------------|------------------------------------------------|
+| docker container ls (-a)         | List all running containers (all containers)   |
+| docker container start cory_cass1| Start container named cory_cass1               |
+| docker container stop cory_cass1 | Graceful stop container named cory_cass1       |
+| docker container kill cory_cass1 | Force shutdown of container named cory_cass1   |
+| docker container rm cory_cass1   | Remove container named cory_cass1 from machine |
+| docker image ls -a               | List all images on this machine                |
+
+***
+## Kitematic
+Kitematic is a GUI for managing docker containers.  They can easily be started, stopped, and new containers can be added this way as well.  Kitematic can be downloaded [here](https://github.com/docker/kitematic/releases).  Sample of the GUI interfaces is below:
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/kitematic_gui.png]]
+***
+## Creating a Cassandra Docker Container
 Docker is now installed, which is similar to having VMWare Fusion installed.  We still need to create individual `containers`, just like with VMWare Fusion you need to create `VMs`.
 
+1. `$ docker run --name cory_cass1 -d cassandra:2.1`
+    * Creates a new docker container. 
+    * `-d` specifies to run the container in the background (detached)
+
+Repeat this `n` number of times to get a specific number of Cassandra nodes.
 
 ***
-## Configuring the NTP server on each of the containers
+## Configuring an NTP Server
+Cassandra uses time stamps for consistency, i.e. it serializes write operations by time stamps.  If system clocks in large clusters are not synchronized well, clock-drift will create a major issue in **data consistency**.  Therefore, as stated in the project documentation, we need to setup each of our nodes such that they use the same NTP server....**HOW?**
+
+* ntpd
+    * If we want to synchronize system **and also** serve NTP information, an ntp server is required - this is where ntpd comes in.  NTPD stands for Network Time Protocol daemon.  It calculates the drift of the system clock and continuously adjusts it to prevent large corrections that could lead to inconsistent logs for that instance.  
+
+* ntpq
+    * A query program used to monitor ntpd operations and determine performance.
+    * `ntpq -p` should output something like the following: 
+```
+     remote           refid      st t when poll reach   delay   offset  jitter
+==============================================================================
+ 0.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 1.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 2.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 3.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ ntp.ubuntu.com  .POOL.          16 p    -   64    0    0.000    0.000   0.000
++test.diarizer.c 216.239.35.4     2 u   33   64  377   30.590    0.409   1.687
++ntp2.wiktel.com 212.215.1.157    2 u   21   64  377   31.598    1.826   0.255
+-209-133-217-165 130.207.244.240  2 u   17  128  377   41.947   -2.772   0.725
+*srcf-ntp.stanfo .GPSs.           1 u   23   64  377   41.857    1.486  10.511
+-208.82.104.205  199.102.46.70    2 u   10  128  377   20.902   -2.021   0.262
+```
+
+Most of the following is taken from this [link](https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/) but included here for my own documentation.
+
+The **most important** consideration when configuring NTP daemons with Cassandra clusters is **relative clock drift** among clusters.  If we allow nodes to sync independently to public sources, there will be sub-optimal results.  Desirable properties for synchronization are:
+* **Good relative synchronization** - For within cluster synchronization
+* **Good absolute synchronization** - Required for communication w/external services or if you have an API
+* **Reliability and high availability** - Instance failure / network outages shouldn't affect clock sync
+* **Easy to maintain** - Don't want to change configuration on all nodes if single node is added / removed
+
+### Option 1: Configure Centralized NTP daemon
+In this mode, all instances in a cluster will synchronize with a **single core server**, i.e. one clock.  In this setup, this single server is synchronized with external servers, and all nodes in the cluster sync back to this one.
+
+In a VM terminal (not a Docker terminal):
+* `$ nano /etc/ntp.conf` - ntp.conf contains configuration parameters for ntp daemon.  The external servers being subscribed to are uncommented and look like: 
+```
+# Specify one or more NTP servers.
+
+# Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board
+# on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for
+# more information.
+pool 0.ubuntu.pool.ntp.org iburst
+pool 1.ubuntu.pool.ntp.org iburst
+pool 2.ubuntu.pool.ntp.org iburst
+pool 3.ubuntu.pool.ntp.org iburst
+
+# Use Ubuntu's ntp server as a fallback.
+pool ntp.ubuntu.com
+```
+
+# QUESTIONS
+1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
+2. Once nodes are linked, one of the nodes needs to be configured as an NTP server.  [This](https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/) provides a way to configure a centralized NTP daemon, but I don't actually get how to make it work...?  If the nodes are configured correctly into a cluster, does it work?
+3. More to come...
