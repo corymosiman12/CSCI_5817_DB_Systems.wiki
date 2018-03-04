@@ -30,6 +30,15 @@ From the top level down, Cassandra consists of:
 * Similar to `schema` in RD, but contains tables, indexes, and other data structures.
 * Provides namespace for organizing data
 * Defines **replication strategy**
-    1. Simple Replication - sets number of replicas when all nodes in single data center
-    2. Network Topology Replication - sets number of replicas and manages replicas across multiple data centers
+    1. **Simple Replication** - sets number of replicas when all nodes in single data center
+    2. **Network Topology Replication** - sets number of replicas when nodes distributed in multiple data centers
 
+## Column Family
+Columns are grouped together into sets called column families, which is a container for an ordered collection of rows.  Each row, in turn, is an ordered collection of columns.  Cassandra exposes two types of column families:
+1. **Simple Column Family** - Set of columns
+2. **Super Column Family** - Column families within column families
+
+#TODO
+1. Find actual use case implementation.  Understand why there are column families.
+2. Understand what a sample row index would be.
+3. Go through creating a data model for a Cassandra DB
