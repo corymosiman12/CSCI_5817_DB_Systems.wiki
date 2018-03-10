@@ -25,3 +25,6 @@ The following outlines the steps
 > `server 172.17.0.5 iburst`
 9. Run `service ntp restart` and then `ntpq -p`.  The remote should now have just the ip of the single local server node:
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
+
+# Helpful links:
+https://ubuntuforums.org/showthread.php?t=862620
