@@ -195,6 +195,10 @@ Removing the above three strikethroughed pools, add the ip address of the server
 
 `service ntp start`
 `ntpq -p` and * shows where the host is currently subscribed
+`docker inspect cory_main` shows 
+`docker network inspect bridge`
+
+
 
 # QUESTIONS
 1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
