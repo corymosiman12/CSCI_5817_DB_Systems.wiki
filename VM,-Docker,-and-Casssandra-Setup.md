@@ -162,7 +162,10 @@ The **most important** consideration when configuring NTP daemons with Cassandra
 * **Reliability and high availability** - Instance failure / network outages shouldn't affect clock sync
 * **Easy to maintain** - Don't want to change configuration on all nodes if single node is added / removed
 
-### WORKING!!!
+# Configuration 1 WORKING!!!
+In this configuration, all Cassandra nodes are running in a single VM but in different containers.  There are 4 Cassandra nodes instantiated.  Three of them are configured together in a cluster, while the other is a standalone node, similar to the following:
+[Image](https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/configuration_1.jpg)
+
 1. start one cassandra node via: `docker run --name cory_main cassandra:2.1`
 2. Make sure main node is running. Then create two other nodes via: 
 `docker run --name cory_cass2 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_main)" cassandra:2.1`
@@ -171,6 +174,7 @@ The **most important** consideration when configuring NTP daemons with Cassandra
 4. start another node to use as a cassandra server (separate from cluster) `docker run --name cory_server cassandra:2.1`
 5. Need to install iputils to ping: `apt-get update && apt-get install -y iputils-ping`
 6. Need to install nano: `apt-get install nano`
+7. 
 
 # Archive
 ***
@@ -193,7 +197,7 @@ Removing the above three strikethroughed pools, add the ip address of the server
 > `pool <cory_server_IP>` (i.e. 172.17.0.5)
 > `pool 172.17.0.5`
 
-`service ntp start`
+`service ntp start/restart` start or restart the ntp service
 `ntpq -p` and * shows where the host is currently subscribed
 `docker inspect cory_main` shows 
 `docker network inspect bridge`
