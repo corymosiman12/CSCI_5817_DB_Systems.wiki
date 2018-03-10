@@ -27,4 +27,8 @@ The following outlines the steps
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
 
 # Helpful links:
-https://ubuntuforums.org/showthread.php?t=862620
+https://ubuntuforums.org/showthread.php?t=862620  
+https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/  
+https://docs.datastax.com/en/cassandra/2.1/cassandra/initialize/initializeSingleDS.html  
+https://www.digitalocean.com/community/tutorials/how-to-run-a-multi-node-cluster-database-with-cassandra-on-ubuntu-14-04  
+https://hub.docker.com/_/cassandra/
