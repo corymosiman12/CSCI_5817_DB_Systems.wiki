@@ -186,3 +186,8 @@ pool ntp.ubuntu.com
 1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
 2. Once nodes are linked, one of the nodes needs to be configured as an NTP server.  [This](https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/) provides a way to configure a centralized NTP daemon, but I don't actually get how to make it work...?  If the nodes are configured correctly into a cluster, does it work?
 3. More to come...
+
+To point `cass5` to `cory_cass1` as central node:
+`docker run --name cass5 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_cass1)" cassandra:2.1`
+
+run: `
