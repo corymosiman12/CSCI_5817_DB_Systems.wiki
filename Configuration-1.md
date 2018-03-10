@@ -18,7 +18,7 @@ The following outlines the steps
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/server_confirm_ntp.png]]
 
 8. In each of the nodes, configure the /etc/ntp.conf file by commenting out or deleting all server nodes and then adding the ip of the local node as a server (172.17.0.5 in this case), as such:
-> ~~pool 0.ubuntu.pool.ntp.org iburst~~
+> ~~pool 0.ubuntu.pool.ntp.org iburst~~  
 > ~~pool 1.ubuntu.pool.ntp.org iburst~~  
 > ~~pool 2.ubuntu.pool.ntp.org iburst~~  
 > ~~pool 3.ubuntu.pool.ntp.org iburst~~  
