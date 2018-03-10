@@ -170,7 +170,7 @@ The **most important** consideration when configuring NTP daemons with Cassandra
 3. Check that the nodes are in a cluster via: `nodetool status`
 4. start another node to use as a cassandra server (separate from cluster) `docker run --name cory_server cassandra:2.1`
 5. Need to install iputils to ping: `apt-get update && apt-get install -y iputils-ping`
-Server 
+6. Need to install nano: `apt-get install nano`
 
 # Archive
 ***
@@ -179,18 +179,22 @@ In this mode, all instances in a cluster will synchronize with a **single core s
 
 In a VM terminal (not a Docker terminal):
 * `$ nano /etc/ntp.conf` - ntp.conf contains configuration parameters for ntp daemon.  The external servers being subscribed to are uncommented and look like: 
+```
+> Specify one or more NTP servers.
+> Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board  
+> on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for more information.
+> pool 0.ubuntu.pool.ntp.org iburst  
+```
+> ~~pool 1.ubuntu.pool.ntp.org iburst~~  
+> ~~pool 2.ubuntu.pool.ntp.org iburst~~  
+> ~~pool 3.ubuntu.pool.ntp.org iburst~~  
 
-> # Specify one or more NTP servers.
+Removing the above three strikethroughed pools, add the ip address of the server node
+> `pool <cory_server_IP>` (i.e. 172.17.0.5)
+> `pool 172.17.0.5`
 
-> # Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board
-> # on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for
-> # more information.
-> pool 0.ubuntu.pool.ntp.org iburst
-> ~~pool 1.ubuntu.pool.ntp.org iburst~~
-> ~~pool 2.ubuntu.pool.ntp.org iburst~~
-> ~~pool 3.ubuntu.pool.ntp.org iburst~~
-
-
+`service ntp start`
+`ntpq -p` and * shows where the host is currently subscribed
 
 # QUESTIONS
 1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
