@@ -162,60 +162,9 @@ The **most important** consideration when configuring NTP daemons with Cassandra
 * **Reliability and high availability** - Instance failure / network outages shouldn't affect clock sync
 * **Easy to maintain** - Don't want to change configuration on all nodes if single node is added / removed
 
-# Configuration 1 WORKING!!!
-In this configuration, all Cassandra nodes are running in a single VM but in different containers.  There are 4 Cassandra nodes instantiated.  Three of them are configured together in a cluster, while the other is a standalone node, similar to the following:
-[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/configuration_1.jpg]]
-
-The following outlines the steps
-
-1. start one cassandra node via: `docker run --name cory_main cassandra:2.1` where cory_main is the name of the container.
-2. Make sure main node is running. Then create two other nodes via: 
-`docker run --name cory_cass2 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_main)" cassandra:2.1`.  This points cory_cass2 to cory_main as the seed node.
-...
-3. Check that the nodes are in a cluster via: `nodetool status`.  It should appear as the following:
-[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/nodetool_status_of_cluster.png]]
-
-4. start another node to use as a cassandra server (separate from cluster) `docker run --name cory_server cassandra:2.1`
-5. Need to install iputils into **ALL** nodes to ping: `apt-get update && apt-get install -y iputils-ping`
-6. Need to install nano: `apt-get install nano`
-7. In the **SERVER**, **DO NOT** change /etc/ntp.conf.  We want this to synchronize to an NTP pool somewhere else.  Make sure the ntp service is started (`service ntp start`) and then check that it is synched to a remote NTP server (`ntpq -p`).  It should list multiple remote NTP servers, with an * denoting the currently subscribed.  Output should look something like:
-[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/server_confirm_ntp.png]]
-
-8. In each of the nodes, configure the /etc/ntp.conf file by commenting out or deleting all server nodes and then adding the ip of the local node as a server (172.17.0.5 in this case), as such:
-> ~~pool 0.ubuntu.pool.ntp.org iburst~~
-> ~~pool 1.ubuntu.pool.ntp.org iburst~~  
-> ~~pool 2.ubuntu.pool.ntp.org iburst~~  
-> ~~pool 3.ubuntu.pool.ntp.org iburst~~  
-> `server 172.17.0.5 iburst`
-9. Run `service ntp restart` and then `ntpq -p`.  The remote should now have just the ip of the single local server node:
-[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
 
 # Archive
 ***
- Option 1: Configure Centralized NTP daemon
-In this mode, all instances in a cluster will synchronize with a **single core server**, i.e. one clock.  In this setup, this single server is synchronized with external servers, and all nodes in the cluster sync back to this one.
-
-In a VM terminal (not a Docker terminal):
-* `$ nano /etc/ntp.conf` - ntp.conf contains configuration parameters for ntp daemon.  The external servers being subscribed to are uncommented and look like: 
-```
-> Specify one or more NTP servers.
-> Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board  
-> on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for more information.
-> ~~pool 0.ubuntu.pool.ntp.org iburst~~
-> ~~pool 1.ubuntu.pool.ntp.org iburst~~  
-> ~~pool 2.ubuntu.pool.ntp.org iburst~~  
-> ~~pool 3.ubuntu.pool.ntp.org iburst~~  
-
-Removing the above three strikethroughed pools, add the ip address of the server node
-> `server <cory_server_IP> iburst` (i.e. 172.17.0.5)
-> `server 172.17.0.5 iburst`
-
-`service ntp start/restart` start or restart the ntp service
-`ntpq -p` and * shows where the host is currently subscribed
-`docker inspect cory_main` shows 
-`docker network inspect bridge`
-
-
 
 # QUESTIONS
 1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
