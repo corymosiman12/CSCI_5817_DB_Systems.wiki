@@ -179,20 +179,18 @@ In this mode, all instances in a cluster will synchronize with a **single core s
 
 In a VM terminal (not a Docker terminal):
 * `$ nano /etc/ntp.conf` - ntp.conf contains configuration parameters for ntp daemon.  The external servers being subscribed to are uncommented and look like: 
-```
-# Specify one or more NTP servers.
 
-# Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board
-# on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for
-# more information.
-pool 0.ubuntu.pool.ntp.org iburst
-~~pool 1.ubuntu.pool.ntp.org iburst~~
-~~pool 2.ubuntu.pool.ntp.org iburst~~
-~~pool 3.ubuntu.pool.ntp.org iburst~~
+> # Specify one or more NTP servers.
 
-# Use Ubuntu's ntp server as a fallback.
-pool ntp.ubuntu.com
-```
+> # Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board
+> # on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for
+> # more information.
+> pool 0.ubuntu.pool.ntp.org iburst
+> ~~pool 1.ubuntu.pool.ntp.org iburst~~
+> ~~pool 2.ubuntu.pool.ntp.org iburst~~
+> ~~pool 3.ubuntu.pool.ntp.org iburst~~
+
+
 
 # QUESTIONS
 1. Following the above steps, I create `n` Cassandra nodes on a VM, but these nodes aren't connected in any way, i.e. there is no cluster...how to link Cassandra nodes together in a cluster?
