@@ -187,7 +187,14 @@ pool ntp.ubuntu.com
 2. Once nodes are linked, one of the nodes needs to be configured as an NTP server.  [This](https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/) provides a way to configure a centralized NTP daemon, but I don't actually get how to make it work...?  If the nodes are configured correctly into a cluster, does it work?
 3. More to come...
 
-To point `cass5` to `cory_cass1` as central node:
-`docker run --name cass5 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_cass1)" cassandra:2.1`
+1. start one cassandra node via: `docker run --name cory_main cassandra:2.1`
+2. Make sure main node is running. Then create two other nodes via: 
+`docker run --name cory_cass2 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_main)" cassandra:2.1`
+...
+3. Check that the nodes are in a cluster via: `nodetool status`
+4. start another node to use as a cassandra server (separate from cluster) `docker run --name cory_server cassandra:2.1`
+5. Need to install iputils to ping: `apt-get update && apt-get install -y iputils-ping`
+Server 
 
-run: `
+
+
