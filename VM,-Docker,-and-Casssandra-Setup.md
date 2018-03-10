@@ -164,17 +164,31 @@ The **most important** consideration when configuring NTP daemons with Cassandra
 
 # Configuration 1 WORKING!!!
 In this configuration, all Cassandra nodes are running in a single VM but in different containers.  There are 4 Cassandra nodes instantiated.  Three of them are configured together in a cluster, while the other is a standalone node, similar to the following:
-[Image](https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/configuration_1.jpg)
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/configuration_1.jpg]]
 
-1. start one cassandra node via: `docker run --name cory_main cassandra:2.1`
+The following outlines the steps
+
+1. start one cassandra node via: `docker run --name cory_main cassandra:2.1` where cory_main is the name of the container.
 2. Make sure main node is running. Then create two other nodes via: 
-`docker run --name cory_cass2 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_main)" cassandra:2.1`
+`docker run --name cory_cass2 -d -e CASSANDRA_SEEDS="$(docker inspect --format='{{ .NetworkSettings.IPAddress }}' cory_main)" cassandra:2.1`.  This points cory_cass2 to cory_main as the seed node.
 ...
-3. Check that the nodes are in a cluster via: `nodetool status`
+3. Check that the nodes are in a cluster via: `nodetool status`.  It should appear as the following:
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/nodetool_status_of_cluster.png]]
+
 4. start another node to use as a cassandra server (separate from cluster) `docker run --name cory_server cassandra:2.1`
-5. Need to install iputils to ping: `apt-get update && apt-get install -y iputils-ping`
+5. Need to install iputils into **ALL** nodes to ping: `apt-get update && apt-get install -y iputils-ping`
 6. Need to install nano: `apt-get install nano`
-7. 
+7. In the **SERVER**, **DO NOT** change /etc/ntp.conf.  We want this to synchronize to an NTP pool somewhere else.  Make sure the ntp service is started (`service ntp start`) and then check that it is synched to a remote NTP server (`ntpq -p`).  It should list multiple remote NTP servers, with an * denoting the currently subscribed.  Output should look something like:
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/server_confirm_ntp.png]]
+
+8. In each of the nodes, configure the /etc/ntp.conf file by commenting out or deleting all server nodes and then adding the ip of the local node as a server (172.17.0.5 in this case), as such:
+> ~~pool 0.ubuntu.pool.ntp.org iburst~~
+> ~~pool 1.ubuntu.pool.ntp.org iburst~~  
+> ~~pool 2.ubuntu.pool.ntp.org iburst~~  
+> ~~pool 3.ubuntu.pool.ntp.org iburst~~  
+> `server 172.17.0.5 iburst`
+9. Run `service ntp restart` and then `ntpq -p`.  The remote should now have just the ip of the single local server node:
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
 
 # Archive
 ***
@@ -187,15 +201,14 @@ In a VM terminal (not a Docker terminal):
 > Specify one or more NTP servers.
 > Use servers from the NTP Pool Project. Approved by Ubuntu Technical Board  
 > on 2011-02-08 (LP: #104525). See http://www.pool.ntp.org/join.html for more information.
-> pool 0.ubuntu.pool.ntp.org iburst  
-```
+> ~~pool 0.ubuntu.pool.ntp.org iburst~~
 > ~~pool 1.ubuntu.pool.ntp.org iburst~~  
 > ~~pool 2.ubuntu.pool.ntp.org iburst~~  
 > ~~pool 3.ubuntu.pool.ntp.org iburst~~  
 
 Removing the above three strikethroughed pools, add the ip address of the server node
-> `pool <cory_server_IP>` (i.e. 172.17.0.5)
-> `pool 172.17.0.5`
+> `server <cory_server_IP> iburst` (i.e. 172.17.0.5)
+> `server 172.17.0.5 iburst`
 
 `service ntp start/restart` start or restart the ntp service
 `ntpq -p` and * shows where the host is currently subscribed
