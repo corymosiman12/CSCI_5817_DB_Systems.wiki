@@ -1,4 +1,3 @@
-# Configuration 1 WORKING!!!
 In this configuration, all Cassandra nodes are running in a single VM but in different containers.  There are 4 Cassandra nodes instantiated.  Three of them are configured together in a cluster, while the other is a standalone node, similar to the following:
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/configuration_1.jpg]]
 
@@ -25,6 +24,8 @@ The following outlines the steps
 > `server 172.17.0.5 iburst`
 9. Run `service ntp restart` and then `ntpq -p`.  The remote should now have just the ip of the single local server node:
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
+
+
 
 # Helpful links:
 https://ubuntuforums.org/showthread.php?t=862620  
