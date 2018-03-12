@@ -71,7 +71,8 @@ After checking network settings on VMWare Fusion, I realized that it was set to 
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/VM_network_changes.png]]
 
 `client.py` was run on Node1 using `HOST = '172.17.0.3'`, i.e. the local IP of the Node2 container.  This process was repeated in the following manner:
-```
+
+`
 Steps:
 In order to determine how clock drift changes from normal conditions to stressed, run python client/server scripts without stressing nodes.  Then, run  two cassandra stress tests, targeting the server (172.17.0.3) and client (172.17.0.2) separately:
 
@@ -82,7 +83,7 @@ readings_stressed2: cassandra-stress write n=10000 -node 172.17.0.2
 server.py script can be running on Node2 at all times. Make sure only to run client.py once the cassandra-stress enters its writing phase.  Repeat the above 2x to try to get data consistency.
 
 Then copy readings.csv over to host machine and plot.
-```
+`
 
 ***
 # Helpful links:
