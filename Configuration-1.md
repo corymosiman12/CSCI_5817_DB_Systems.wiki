@@ -84,10 +84,6 @@ server.py script can be running on Node2 at all times. Make sure only to run cli
 Then copy readings.csv over to host machine and plot.
 ```
 
-Baseline clock skew was already generated
-## TODO
-1. run
-
 ***
 # Helpful links:
 https://ubuntuforums.org/showthread.php?t=862620  
@@ -98,6 +94,7 @@ https://hub.docker.com/_/cassandra/
 http://thelastpickle.com/blog/2017/02/08/Modeling-real-life-workloads-with-cassandra-stress.html
 https://www.instaclustr.com/deep-diving-into-cassandra-stress-part-1/
 
+***
 # Other Important Information
 By default, `cassandra-stress` will generate `keyspace1` as the keyspace and `standard1` or `counter1` as the table. Running `cqlsh> DESCRIBE SCHEMA` after running a cassandra-stress command will show the keyspaces and tables in the cluster.  Sample output is as follows:
 ```
