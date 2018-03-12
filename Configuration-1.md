@@ -70,6 +70,10 @@ HOST = '128.138.65.247' # public IP of host machine
 After checking network settings on VMWare Fusion, I realized that it was set to share the network adapter with the Mac.  Changing the network to a private virtual network solved the issue.  See photos below for descriptions.
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/VM_network_changes.png]]
 
+`client.py` was run on Node1 using `HOST = '172.17.0.3'`, i.e. the local IP of the Node2 container.
+
+
+
 ***
 # Helpful links:
 https://ubuntuforums.org/showthread.php?t=862620  
