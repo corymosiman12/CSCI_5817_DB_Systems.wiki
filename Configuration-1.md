@@ -29,7 +29,31 @@ The following outlines the steps
 Now that the nodes are correctly configured in the cluster, we should be able to use the Cassandra stress tool in order to simulate stress on the cluster and look at read/write latencies.  
 
 1. At the docker CLI, run: `cassandra-stress write n=10000` to simulate 10,000 writes.  
-2. By default, `cassandra-stress` will generate `keyspace1` as the keyspace and `standard1` or `counter1` as the table. Running `cqlsh> DESCRIBE SCHEMA` after running a cassandra-stress command will show the keyspaces and tables in the cluster.  Sample output is as follows:
+2. By default, `keyspace1` and `standard1` are generated as the keyspace and table names.
+2. Then run `nodetool cfhistograms keyspace1 standard1` in order to generate `Read/Write` latencies:
+```
+Percentile  SSTables     Write Latency      Read Latency    Partition Size        Cell Count
+                              (micros)          (micros)           (bytes)                  
+50%             0.00             42.00              0.00               NaN               NaN
+75%             0.00            103.00              0.00               NaN               NaN
+95%             0.00            770.00              0.00               NaN               NaN
+98%             0.00           2299.00              0.00               NaN               NaN
+99%             0.00           3973.00              0.00               NaN               NaN
+Min             0.00              3.00              0.00               NaN               NaN
+Max             0.00          88148.00              0.00               NaN               NaN
+```
+
+# Helpful links:
+https://ubuntuforums.org/showthread.php?t=862620  
+https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/  
+https://docs.datastax.com/en/cassandra/2.1/cassandra/initialize/initializeSingleDS.html  
+https://www.digitalocean.com/community/tutorials/how-to-run-a-multi-node-cluster-database-with-cassandra-on-ubuntu-14-04  
+https://hub.docker.com/_/cassandra/
+http://thelastpickle.com/blog/2017/02/08/Modeling-real-life-workloads-with-cassandra-stress.html
+https://www.instaclustr.com/deep-diving-into-cassandra-stress-part-1/
+
+# Other Important Information
+By default, `cassandra-stress` will generate `keyspace1` as the keyspace and `standard1` or `counter1` as the table. Running `cqlsh> DESCRIBE SCHEMA` after running a cassandra-stress command will show the keyspaces and tables in the cluster.  Sample output is as follows:
 ```
 cqlsh> DESCRIBE SCHEMA
 
@@ -76,10 +100,3 @@ CREATE TABLE keyspace1.counter1 (
     AND read_repair_chance = 0.0
     AND speculative_retry = 'NONE';
 ```
-
-# Helpful links:
-https://ubuntuforums.org/showthread.php?t=862620  
-https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/  
-https://docs.datastax.com/en/cassandra/2.1/cassandra/initialize/initializeSingleDS.html  
-https://www.digitalocean.com/community/tutorials/how-to-run-a-multi-node-cluster-database-with-cassandra-on-ubuntu-14-04  
-https://hub.docker.com/_/cassandra/
