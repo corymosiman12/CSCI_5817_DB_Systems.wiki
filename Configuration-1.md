@@ -25,7 +25,7 @@ The following outlines the steps
 9. Run `service ntp restart` and then `ntpq -p`.  The remote should now have just the ip of the single local server node:
 [[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/node_confirm_ntp.png]]
 
-## Next steps
+## Read/Write Latencies
 Now that the nodes are correctly configured in the cluster, we should be able to use the Cassandra stress tool in order to simulate stress on the cluster and look at read/write latencies.  
 
 1. At the docker CLI, run: `cassandra-stress write n=10000` to simulate 10,000 writes.  
@@ -42,7 +42,33 @@ Percentile  SSTables     Write Latency      Read Latency    Partition Size      
 Min             0.00              3.00              0.00               NaN               NaN
 Max             0.00          88148.00              0.00               NaN               NaN
 ```
+3. Record the write latencies, then repeat for reads.
 
+## Clock Drift
+In order to calculate the clock drift, we should be able to just run [these](https://github.com/fwmiller/pylatency) in two docker containers.  I, however, was unable to get these to work...
+1. In VM, download and extract `pylatency-master`
+2. Copy the server file to the docker container using the VM terminal: `docker cp Downloads/pylatency-master/server.py cory_server:/server.py`
+3. Repeat for the client file.
+4. Now, easy to run using the docker CLI since python preloaded: `python server.py`
+
+Now, I believe `server.py` should be run using:
+```python
+HOST = ''   # Symbolic name meaning all available interfaces
+PORT = 8888 # Arbitrary non-privileged port
+```
+
+Client now needs to connect to the server.  We have a server running in a container running in a VM running on a host...my specific configuration is as follows:
+[[https://github.com/corymosiman12/CSCI_5817_DB_Systems/blob/master/Images/conf1_ip_diagram.jpg]]
+
+When running `client.py` on Node1 and `server.py` on Node2 (or any of the other nodes), I was unable to get any of the following to work:
+```python
+HOST = '172.17.0.3' # IP of container
+HOST = '172.17.0.1' # IP of VM that container is on
+HOST = '10.201.1.18' # internal IP of host machine
+HOST = '128.138.65.247' # public IP of host machine
+```
+
+***
 # Helpful links:
 https://ubuntuforums.org/showthread.php?t=862620  
 https://blog.rapid7.com/2014/03/17/synchronizing-clocks-in-a-cassandra-cluster-pt-2-solutions/  
