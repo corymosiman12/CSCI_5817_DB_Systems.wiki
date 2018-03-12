@@ -1,0 +1,1 @@
+This configuration consists of two VMs running on the same host machine 
