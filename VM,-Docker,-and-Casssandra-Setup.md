@@ -40,6 +40,17 @@ This [link](https://docs.docker.com/install/linux/docker-ce/ubuntu/#os-requireme
 It is recommended to set up a Docker repo and install from there in order to ease installation and upgrade tasks.  This is done in the following way:  
 1. `$ sudo apt-get update`
     * updates the `apt` package index
+**NOTE**
+If you are getting the following error:
+```
+E: Could not get lock /var/lib/dpkg/lock - open (11: Resource temporarily unavailable)
+E: Unable to lock the administration directory (/var/lib/dpkg/), is another process using it?
+```
+See [this](https://askubuntu.com/questions/15433/unable-to-lock-the-administration-directory-var-lib-dpkg-is-another-process/315791#315791) for full explanation.
+Perform the following:
+* `ps aux | grep apt` to see list of processes containing `apt`.  Sometimes processes get stuck for some reason.  We can kill the processes using:
+* `sudo kill <pid>` or `sudo kill -9 <pid>`
+
 2. `$ sudo apt-get install apt-transport-https ca-certificates curl software-properties-common`
     * Allows `apt` to use a repository over HTTPS
 3. `$ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -`
